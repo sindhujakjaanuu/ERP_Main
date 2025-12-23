@@ -1,0 +1,53 @@
+<h2>Goods Receipt Note (GRN): {{ stock_receipt.GRN_ID }}</h2>
+<p><strong>Received Date:</strong> {{ stock_receipt.received_date }}</p>
+<p><strong>Supplier:</strong> {{ stock_receipt.supplier }}</p>
+<p><strong>Status:</strong> {{ stock_receipt.status }}</p>
+
+{% if stock_receipt.PO_reference %}
+<p><strong>PO Reference:</strong> {{ stock_receipt.PO_reference.PO_ID }}</p>
+{% endif %}
+
+<h3>Items Received:</h3>
+<table border="1" cellspacing="0" cellpadding="5">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Qty Received</th>
+            <th>Accepted</th>
+            <th>Rejected</th>
+            <th>Unit Price</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for item in stock_receipt.items.all %}
+        <tr>
+            <td>{{ item.product.name }}</td>
+            <td>{{ item.qty_received }}</td>
+            <td>{{ item.accepted_qty }}</td>
+            <td>{{ item.rejected_qty }}</td>
+            <td>{{ item.unit_price }}</td>
+            <td>{{ item.total }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+{% if stock_receipt.remarks.all %}
+<h3>Remarks:</h3>
+<ul>
+    {% for remark in stock_receipt.remarks.all %}
+        <li>{{ remark.timestamp }} - {{ remark.created_by }}: {{ remark.text }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+{% if stock_receipt.attachments.all %}
+<h3>Attachments:</h3>
+<ul>
+    {% for attachment in stock_receipt.attachments.all %}
+        <li><a href="{{ attachment.file.url }}">{{ attachment.file.name }}</a></li>
+    {% endfor %}
+</ul>
+{% endif %}
+ 

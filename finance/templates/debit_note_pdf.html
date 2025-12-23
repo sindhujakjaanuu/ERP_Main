@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Debit Note PDF</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        font-size: 13px;
+        margin: 0;
+        padding: 0;
+    }
+
+    .header {
+        text-align: center;
+        padding: 10px 0;
+        border-bottom: 2px solid #000;
+    }
+
+    h2 {
+        margin: 0;
+        padding: 0;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+    }
+
+    table th, table td {
+        border: 1px solid #333;
+        padding: 6px;
+        text-align: left;
+    }
+
+    table th {
+        background: #f0f0f0;
+        font-weight: bold;
+    }
+
+    .section-title {
+        margin-top: 20px;
+        font-weight: bold;
+        text-decoration: underline;
+    }
+
+    .info-table td {
+        border: none;
+        padding: 3px;
+    }
+
+    .totals {
+        margin-top: 15px;
+        float: right;
+        width: 40%;
+    }
+
+    .remarks {
+        margin-top: 20px;
+        padding: 10px;
+        border: 1px dashed #444;
+    }
+</style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <div class="header">
+        <h2>Debit Note</h2>
+        <p>{{ company_name }}</p>
+        <p>{{ company_address }}</p>
+        <p>Email: {{ company_email }} | Phone: {{ company_phone }}</p>
+        <p>GSTIN: {{ company_gstin }}</p>
+    </div>
+
+    <!-- DEBIT NOTE INFO -->
+    <h3 class="section-title">Debit Note Details</h3>
+
+    <table class="info-table">
+        <tr>
+            <td><strong>Debit Note ID:</strong></td>
+            <td>{{ debit_note.DEBIT_NOTE_ID }}</td>
+            <td><strong>Date:</strong></td>
+            <td>{{ debit_note.debit_note_date }}</td>
+        </tr>
+
+        <tr>
+            <td><strong>Purchase Order:</strong></td>
+            <td>{{ debit_note.po_reference.PO_ID }}</td>
+            <td><strong>PO Date:</strong></td>
+            <td>{{ debit_note.po_date }}</td>
+        </tr>
+
+        <tr>
+            <td><strong>Branch:</strong></td>
+            <td>{{ debit_note.branch.name }}</td>
+            <td><strong>Currency:</strong></td>
+            <td>{{ debit_note.currency }}</td>
+        </tr>
+
+        <tr>
+            <td><strong>Payment Terms:</strong></td>
+            <td>{{ debit_note.payment_terms }}</td>
+            <td><strong>Inco Terms:</strong></td>
+            <td>{{ debit_note.inco_terms }}</td>
+        </tr>
+    </table>
+
+    <!-- SUPPLIER DETAILS -->
+    <h3 class="section-title">Supplier Details</h3>
+
+    <table class="info-table">
+        <tr>
+            <td><strong>Name:</strong></td>
+            <td>{{ debit_note.supplier.supplier_name }}</td>
+        </tr>
+
+        <tr>
+            <td><strong>Contact Person:</strong></td>
+            <td>{{ debit_note.supplier.contact_name }}</td>
+        </tr>
+
+        <tr>
+            <td><strong>Email:</strong></td>
+            <td>{{ debit_note.supplier.email }}</td>
+        </tr>
+
+        <tr>
+            <td><strong>Phone:</strong></td>
+            <td>{{ debit_note.supplier.phone }}</td>
+        </tr>
+
+        <tr>
+            <td><strong>Address:</strong></td>
+            <td>{{ debit_note.supplier.address }}</td>
+        </tr>
+    </table>
+
+    <!-- ITEMS TABLE -->
+    <h3 class="section-title">Returned Items</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Product</th>
+                <th>Returned Qty</th>
+                <th>UOM</th>
+                <th>Unit Price</th>
+                <th>Tax %</th>
+                <th>Discount %</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in debit_note.items.all %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ item.product.name }}</td>
+                <td>{{ item.returned_qty }}</td>
+                <td>{{ item.uom }}</td>
+                <td>{{ item.unit_price }}</td>
+                <td>{{ item.tax|default:"0" }}</td>
+                <td>{{ item.discount|default:"0" }}</td>
+                <td>{{ item.total }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- TOTAL AMOUNT -->
+    <div class="totals">
+        <table>
+            <tr>
+                <td><strong>Total Amount:</strong></td>
+                <td>{{ debit_note.total }}</td>
+            </tr>
+        </table>
+    </div>
+
+</body>
+</html>

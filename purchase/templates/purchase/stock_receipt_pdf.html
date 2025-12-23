@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Stock Receipt {{ receipt.GRN_ID }}</title>
+<style>
+body { font-family: Arial, sans-serif; font-size:12px; color:#222; margin:0; padding:0; }
+.container { width:100%; padding:5px; box-sizing:border-box; }
+header { display:flex; justify-content:space-between; border-bottom:3px solid #003087; padding-bottom:8px; margin-bottom:12px; }
+.company h2 { margin:0; font-size:19px; color:#003087; }
+.company p { margin:1px 0; font-size:10.5px; }
+.header-right { font-size:10.5px; text-align:right; }
+h1 { text-align:center; color:#003087; font-size:18px; margin-bottom:10px; }
+table { width:100%; border-collapse:collapse; margin-bottom:12px; }
+th, td { border:1px solid #bbb; padding:5px; font-size:11px; text-align:left; }
+th { background:#003087; color:#fff; }
+.totals-wrapper { float:right; width:40%; margin-top:10px; }
+.totals td { padding:4px 8px; font-size:11px; border:none; }
+.totals .label { text-align:right; font-weight:bold; }
+.totals .value { text-align:right; }
+.grand-total td { background:#003087; color:#fff; font-weight:bold; }
+.section-title { color:#003087; font-weight:bold; font-size:13px; margin-top:20px; margin-bottom:5px; border-bottom:1px solid #003087; padding-bottom:3px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="company">
+      <h2>Stackly ERP</h2>
+      <p>Stock Receipt</p>
+    </div>
+    <div class="header-right">
+      <strong>GRN ID:</strong> {{ receipt.GRN_ID }}<br>
+      <strong>Received Date:</strong> {{ receipt.received_date|date:"M d, Y" }}<br>
+      <strong>Status:</strong> {{ receipt.status }}
+    </div>
+  </header>
+
+  <h1>Stock Receipt</h1>
+
+  <!-- PO & Supplier Details -->
+  <table>
+    <tr>
+      <td>
+        <strong>PO Reference:</strong>
+        {% if receipt.PO_reference %}
+          {{ receipt.PO_reference.PO_ID }}
+        {% else %}
+          N/A
+        {% endif %}
+      </td>
+      <td>
+        <strong>Supplier:</strong>
+        {% if receipt.supplier %}
+          {{ receipt.supplier}}
+        {% else %}
+          N/A
+        {% endif %}
+      </td>
+    </tr>
+    <tr>
+      <td><strong>Supplier DN No:</strong> {{ receipt.supplier_dn_no }}</td>
+      <td><strong>Supplier Invoice No:</strong> {{ receipt.supplier_invoice_no }}</td>
+    </tr>
+    <tr>
+      <td>
+        <strong>Received By:</strong>
+        {% if receipt.received_by %}
+          {{ receipt.received_by}}
+        {% else %}
+          N/A
+        {% endif %}
+      </td>
+      <td>
+        <strong>QC Done By:</strong>
+        {% if receipt.qc_done_by %}
+          {{ receipt.qc_done_by}}
+        {% else %}
+          N/A
+        {% endif %}
+      </td>
+    </tr>
+  </table>
+
+  <!-- LINE ITEMS -->
+  <h4 class="section-title">Line Items</h4>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Product</th>
+        <th>UOM</th>
+        <th>Qty Ordered</th>
+        <th>Qty Received</th>
+        <th>Accepted Qty</th>
+        <th>Rejected Qty</th>
+        <th>Unit Price</th>
+        <th>Tax (%)</th>
+        <th>Discount (%)</th>
+        <th>Total</th>
+      </tr>
+    </thead>
+<tbody>
+  {% for item in items %}
+  <tr>
+    <td>{{ forloop.counter }}</td>
+
+    <!-- PRODUCT NAME -->
+    <td>
+      {% if item.product %}
+        {{ item.product.name }}<br>
+        <small style="color:#555;">ID: {{ item.product.id }}</small>
+{% else %}
+    N/A
+{% endif %}
+    </td>
+
+    <!-- UOM -->
+    <td>
+      {% if item.uom %}
+        {{ item.uom }}
+      {% else %}
+        {{ item.product.uom.name|default:"N/A" }}
+      {% endif %}
+    </td>
+
+    <td>{{ item.qty_ordered|default:0 }}</td>
+    <td>{{ item.qty_received }}</td>
+    <td>{{ item.accepted_qty }}</td>
+    <td>{{ item.rejected_qty }}</td>
+    <td>{{ item.unit_price|floatformat:2 }}</td>
+    <td>{{ item.tax|floatformat:2 }}</td>
+    <td>{{ item.discount|floatformat:2 }}</td>
+    <td>{{ item.total|floatformat:2 }}</td>
+  </tr>
+  {% empty %}
+  <tr>
+    <td colspan="11" style="text-align:center; color:#999;">No items</td>
+  </tr>
+  {% endfor %}
+</tbody>
+
+  </table>
+
+  <!-- TOTAL -->
+  <div class="totals-wrapper">
+    <table class="totals">
+      <tr class="grand-total">
+        <td class="label">Total Value:</td>
+        <td class="value">{{ total_value|floatformat:2}}</td>
+      </tr>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>

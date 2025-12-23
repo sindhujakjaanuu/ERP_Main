@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Purchase Order {{ purchase_order.PO_ID }}</title>
+
+<style>
+  body { font-family: Arial, sans-serif; font-size:12px; color:#222; margin:0; padding:0; }
+  .container { width:100%; padding:10px; box-sizing:border-box; }
+
+  header { 
+      display:flex; justify-content:space-between; align-items:flex-start;
+      border-bottom:3px solid #003087; padding-bottom:8px; margin-bottom:12px; 
+  }
+
+  h1 { text-align:center; color:#003087; font-size:18px; margin-bottom:10px; }
+
+  table { width:100%; border-collapse:collapse; margin-bottom:12px; }
+  th, td { border:1px solid #bbb; padding:6px; font-size:11px; }
+  th { background:#003087; color:#fff; }
+
+  .section-title {
+      color:#003087; font-weight:bold; font-size:14px;
+      margin-top:15px; border-bottom:1px solid #003087;
+  }
+
+  .totals-wrapper { float:right; width:45%; margin-top:10px; }
+  .totals td { border:none; padding:4px 6px; }
+  .grand-total td { background:#003087; color:#fff; font-weight:bold; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div>
+      <h2 style="margin:0; color:#003087;">Stackly ERP</h2>
+      <p style="margin:0;">123 Business Avenue, Mumbai, India</p>
+      <p style="margin:0;">Email: contact@stacklyerp.com | Phone: +91 123 456 7890</p>
+    </div>
+
+    <div style="text-align:right;">
+      <strong>Date:</strong> {{ purchase_order.PO_date }}<br>
+      <strong>PO ID:</strong> {{ purchase_order.PO_ID }}<br>
+      <strong>Status:</strong> {{ purchase_order.status }}
+    </div>
+  </header>
+
+  <h1>Purchase Order</h1>
+
+  <!-- BASIC DETAILS -->
+  <h3 class="section-title">Basic Details</h3>
+  <table>
+    <tr>
+      <td><strong>PO Date:</strong> {{ purchase_order.PO_date }}</td>
+      <td><strong>Delivery Date:</strong> {{ purchase_order.delivery_date }}</td>
+    </tr>
+    <tr>
+      <td><strong>Sales Order Reference:</strong> {{ purchase_order.sales_order_reference }}</td>
+      <td><strong>Status:</strong> {{ purchase_order.status }}</td>
+    </tr>
+  </table>
+
+  <!-- SUPPLIER DETAILS -->
+ <h3 class="section-title">Supplier Information</h3>
+{% if supplier %}
+  <table>
+    <tr>
+        <td><strong>Supplier Name:</strong> {{ purchase_order.supplier_name }}</td>
+       <td><strong>Email:</strong> {{ purchase_order.supplier.email|default:"N/A" }}</td>
+
+    <tr>
+        <td colspan="2"><strong>Address:</strong> {{ purchase_order.supplier.address|default:"N/A" }}</td>
+
+    </tr>
+  </table>
+  {% else %}
+  <p>No supplier information available.</p>
+  {% endif %}
+
+  <!-- COMMERCIAL TERMS -->
+  <h3 class="section-title">Commercial Terms</h3>
+  <table>
+    <tr>
+      <td><strong>Payment Terms:</strong> {{ purchase_order.payment_terms }}</td>
+      <td><strong>Inco Terms:</strong> {{ purchase_order.inco_terms }}</td>
+    </tr>
+    <tr>
+      <td><strong>Currency:</strong> {{ purchase_order.currency }}</td>
+      <td><strong>Notes / Comments:</strong> {{ purchase_order.notes }}</td>
+    </tr>
+  </table>
+
+  <!-- LINE ITEMS -->
+ <h3 class="section-title">Line Items</h3>
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Product</th>
+      <th>Product ID</th>
+      <th>UOM</th>
+      <th>In Stock</th>
+      <th>Qty Ordered</th>
+      <th>Insufficient Stock</th>
+      <th>Unit Price</th>
+      <th>Discount (%)</th>
+      <th>Tax (%)</th>
+      <th>Total</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in items %}
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td>{{ item.product.name|default:"N/A" }}</td>
+      <td>{{ item.product.product_id|default:"N/A" }}</td>
+      <td>{{ item.uom|default:"N/A" }}</td>
+      <td>{{ item.stock|default:"0" }}</td>
+      <td>{{ item.qty_ordered|default:"0" }}</td>
+      <td>{{ item.insufficient_stock|default:"0" }}</td>
+      <td>{{ item.unit_price|floatformat:2|default:"0.00" }}</td>
+      <td>{{ item.discount|floatformat:2|default:"0.00" }}</td>
+      <td>{{ item.tax|floatformat:2|default:"0.00" }}</td>
+      <td>{{ item.total|floatformat:2|default:"0.00" }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="11" style="text-align:center;">No line items available</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+  <!-- TOTALS -->
+  <h3 class="section-title">Order Summary</h3>
+  <div class="totals-wrapper">
+    <table class="totals">
+      <tr><td>Subtotal:</td><td>{{ total_amount|floatformat:2 }}</td></tr>
+      <tr><td>Global Discount:</td><td>-{{ global_discount_amount|floatformat:2 }}</td></tr>
+      <tr><td>Tax Amount:</td><td>{{ total_tax|floatformat:2 }}</td></tr>
+      <tr><td>Shipping Charges:</td><td>{{ shipping_charges|floatformat:2 }}</td></tr>
+      <tr><td>Rounding Adjustment:</td><td>{{ rounding_adjustment|floatformat:2 }}</td></tr>
+      <tr class="grand-total">
+        <td>Total Order Value:</td>
+        <td>{{ grand_total|floatformat:2 }}</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- COMMENTS -->
+  {% if comments %}
+  <h3 class="section-title">Comments</h3>
+  <ul>
+    {% for c in comments %}
+      <li><b>{{ c.user }}</b> - {{ c.timestamp }}<br> {{ c.comment }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %} {% if comments %}
+  <h3 class="section-title">Comments</h3>
+  <ul>
+    {% for c in comments %}
+      <li><b>{{ c.user|default:"N/A" }}</b> - {{ c.timestamp|default:"N/A" }}<br> {{ c.comment|default:"N/A" }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if history %}
+  <h3 class="section-title">History</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Date & Time</th>
+        <th>Action</th>
+        <th>Performed By</th>
+        <th>Details</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for h in history %}
+      <tr>
+        <td>{{ h.timestamp|default:"N/A" }}</td>
+        <td>{{ h.action|default:"N/A" }}</td>
+        <td>{{ h.performed_by|default:"N/A" }}</td>
+        <td>{{ h.details|default:"-" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+</div>
+</body>
+</html>

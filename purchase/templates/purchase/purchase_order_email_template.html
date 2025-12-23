@@ -1,0 +1,114 @@
+<<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; color: #333; }
+        h2 { color: #2c3e50; }
+        table { border-collapse: collapse; width: 100%; margin-top: 20px; border: 1px solid #ccc; }
+        th, td { border: 1px solid #ccc; padding: 8px 12px; text-align: left; }
+        th { background-color: #f4f6f7; }
+        p { margin: 4px 0; }
+    </style>
+</head>
+<body>
+    <h2>New Purchase Order Details</h2>
+
+    <p><strong>PO ID:</strong> {{ purchase_order.PO_ID }}</p>
+    <p><strong>PO Date:</strong> {{ purchase_order.PO_date }}</p>
+    <p><strong>Delivery Date:</strong> {{ purchase_order.delivery_date }}</p>
+    <p><strong>Status:</strong> {{ purchase_order.status }}</p>
+    <p><strong>Supplier:</strong> {{ purchase_order.supplier_name }}</p>
+    <p><strong>Sales Order Reference:</strong> {{ purchase_order.sales_order_reference }}</p>
+    <p><strong>Payment Terms:</strong> {{ purchase_order.payment_terms }}</p>
+    <p><strong>Inco Terms:</strong> {{ purchase_order.inco_terms }}</p>
+    <p><strong>Currency:</strong> {{ purchase_order.currency }}</p>
+
+    {% if purchase_order.notes_comments %}
+    <p><strong>Notes/Comments:</strong> {{ purchase_order.notes_comments }}</p>
+    {% endif %}
+
+    <h3>Line Items</h3>
+ <table>
+    <thead>
+        <tr>
+            <th>Product Name</th>
+            <th>Product ID</th>
+            <th>UOM</th>
+            <th>In Stock</th>
+            <th>Qty Ordered</th>
+            <th>Insufficient Stock</th>
+            <th>Unit Price</th>
+            <th>Tax (%)</th>
+            <th>Discount (%)</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in purchase_order.items.all %}
+        <tr>
+            <td>{{ item.product.name }}</td>
+            <td>{{ item.product.id }}</td>
+            <td>{{ item.product.uom }}</td>  <!-- assuming UOM is part of Product -->
+            <td>{{ item.product.stock }}</td> <!-- assuming current stock is stored -->
+            <td>{{ item.qty_ordered }}</td>
+            <td>{{ item.insufficient_stock }}</td>
+            <td>{{ item.unit_price }}</td>
+            <td>{{ item.tax }}</td>
+            <td>{{ item.discount }}</td>
+            <td>{{ item.total }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+    <h3>Summary</h3>
+    <p><strong>Subtotal:</strong> {{ purchase_order.subtotal }}</p>
+    <p><strong>Global Discount:</strong> {{ purchase_order.global_discount }}%</p>
+    <p><strong>Tax Summary:</strong> {{ purchase_order.tax_summary }}</p>
+    <p><strong>Shipping Charges:</strong> {{ purchase_order.shipping_charges }}</p>
+    <p><strong>Rounding Adjustment:</strong> {{ purchase_order.rounding_adjustment }}</p>
+    <p><strong>Total Order Value:</strong> {{ purchase_order.total_order_value }}</p>
+    <h3>Comments</h3>
+<div id="comments-section">
+  {% if comments %}
+    <ul>
+      {% for comment in comments %}
+        <li>
+          <strong>{{ comment.created_by }}</strong> - {{ comment.timestamp|date:"M d, Y, h:i A" }}<br>
+          {{ comment.comment }}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No comments yet.</p>
+  {% endif %}
+</div>
+
+<h3>History</h3>
+<div id="history-section">
+  {% if history %}
+    <ul>
+      {% for event in history %}
+        <li>
+          <strong>{{ event.action }}</strong> by {{ event.performed_by }} - {{ event.timestamp|date:"M d, Y, h:i A" }}<br>
+          {% if event.details %}{{ event.details }}{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No history available.</p>
+  {% endif %}
+</div>
+
+<h3>Attachments</h3>
+<div id="attachments-section">
+  {% if purchase_order.attachments.all %}
+    <ul>
+      {% for attachment in purchase_order.attachments.all %}
+        <li><a href="{{ attachment.file.url }}">{{ attachment.file.name }}</a></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No attachments available.</p>
+  {% endif %}
+</div>
+

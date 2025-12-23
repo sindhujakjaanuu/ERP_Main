@@ -1,0 +1,44 @@
+<h2>New Purchase Order Details</h2>
+
+<p><strong>PO ID:</strong> {{ PO_ID }}</p>
+<p><strong>PO Date:</strong> {{ PO_Date }}</p>
+<p><strong>Delivery Date:</strong> {{ Delivery_Date }}</p>
+<p><strong>Status:</strong> {{ Status }}</p>
+<p><strong>Supplier:</strong> {{ Supplier }}</p>
+<p><strong>Sales Order Reference:</strong> {{ Sales_Order_Reference }}</p>
+<p><strong>Payment Terms:</strong> {{ Payment_Terms }}</p>
+<p><strong>Inco Terms:</strong> {{ Inco_Terms }}</p>
+<p><strong>Currency:</strong> {{ Currency }}</p>
+
+<h3>Line Items</h3>
+<table border="1" cellpadding="5" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Product Name</th>
+            <th>Product ID</th>
+            <th>UOM</th>
+            <th>In Stock</th>
+            <th>Qty Ordered</th>
+            <th>Unit Price</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in Line_Items %}
+        <tr>
+            <td>{{ item.product.name }}</td>   {# adjust fields based on your LineItem model #}
+            <td>{{ item.product.product_id }}</td>
+            <td>{{ item.uom }}</td>
+            <td>{{ item.in_stock }}</td>
+            <td>{{ item.qty_ordered }}</td>
+            <td>{{ item.unit_price }}</td>
+            <td>{{ item.total }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7">No line items found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<p><strong>Subtotal:</strong> {{ Subtotal }}</p>
+<p><strong>Global Discount:</strong> {{ Global_Discount }}%</p>

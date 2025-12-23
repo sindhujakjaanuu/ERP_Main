@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Credit Note PDF</title>
+<style>
+    body { font-family: Arial, sans-serif; font-size: 13px; margin: 0; padding: 0; }
+    .header { text-align: center; padding: 15px 0; border-bottom: 2px solid #333; }
+    .header h2 { margin: 0; font-size: 22px; color: #333; }
+    .info-section { margin: 20px 0; width: 100%; }
+    .info-box { width: 48%; float: left; margin-bottom: 20px; }
+    .info-box-right { float: right; }
+    .info-box p { margin: 3px 0; }
+    .clear { clear: both; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 12px; }
+    th, td { border: 1px solid #444; padding: 6px; text-align: left; }
+    th { background: #f2f2f2; font-weight: bold; }
+    .total-section { margin-top: 20px; text-align: right; font-size: 14px; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h2>Credit Note</h2>
+</div>
+
+<!-- Credit Note Info -->
+<div class="info-section">
+    <div class="info-box">
+        <p><strong>Credit Note ID:</strong> {{ credit_note.CREDIT_NOTE_ID }}</p>
+        <p><strong>Date:</strong> {{ credit_note.credit_note_date }}</p>
+        <p><strong>Status:</strong> {{ credit_note.invoice_status }}</p>
+        <p><strong>Invoice Ref:</strong> {{ credit_note.invoice_reference.invoice_number if credit_note.invoice_reference else "-" }}</p>
+        <p><strong>Branch:</strong> {{ credit_note.branch.branch_name if credit_note.branch else '-' }}</p>
+        <p><strong>Currency:</strong> {{ credit_note.currency }}</p>
+    </div>
+
+    <div class="info-box info-box-right">
+        <p><strong>Customer Name:</strong> {{ credit_note.customer.first_name|default:"-" }} {{ credit_note.customer.last_name|default:"-" }}</p>
+        <p><strong>Email:</strong> {{ credit_note.customer.email|default:"-" }}</p>
+        <p><strong>Phone:</strong> {{ credit_note.customer.phone_number|default:"-" }}</p>
+        <p><strong>Billing Address:</strong> {{ credit_note.billing_address|default:"-" }}</p>
+        <p><strong>Invoice Date:</strong> {{ credit_note.invoice_date|default:"-" }}</p>
+        <p><strong>Due Date:</strong> {{ credit_note.due_date|default:"-" }}</p>
+        <p><strong>Payment Terms:</strong> {{ credit_note.payment_terms }}</p>
+        <p><strong>Invoice Total:</strong> {{ credit_note.invoice_total|floatformat:2 }}</p>
+        <p><strong>Payment Status:</strong> {{ credit_note.payment_status }}</p>
+
+    </div>
+    <div class="clear"></div>
+</div>
+
+<!-- Returned Items -->
+<h3>Returned Items</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Returned Qty</th>
+            <th>UOM</th>
+            <th>Return Reason</th>
+            <th>Unit Price</th>
+            <th>Tax (%)</th>
+            <th>Discount (%)</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in credit_note.items.all %}
+        <tr>
+            <td>{{ item.product.name if item.product else '-' }}</td>
+            <td>{{ item.returned_qty }}</td>
+            <td>{{ item.uom|default:"-" }}</td>
+            <td>{{ item.return_reason|default:"-" }}</td>
+            <td>{{ item.unit_price|floatformat:2 }}</td>
+            <td>{{ item.tax|floatformat:2 }}</td>
+            <td>{{ item.discount|floatformat:2 }}</td>
+            <td>{{ item.total|floatformat:2 }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="8" style="text-align:center;">No items found</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- Total Credit Amount -->
+<div class="total-section">
+    <p>Total Credit Amount: {{ total_credit|floatformat:2 }}</p>
+</div>
+
+<!-- Payment / Refund Info -->
+{% if payment_refund %}
+<div class="info-section">
+    <h4>Payment / Refund Info</h4>
+    <p>Amount Paid by Customer: {{ payment_refund.amount_paid_by_customer|floatformat:2 }}</p>
+    <p>Balance Due by Customer: {{ payment_refund.balance_due_by_customer|floatformat:2 }}</p>
+    <p>Invoice Return Amount: {{ payment_refund.invoice_return_amount|floatformat:2 }}</p>
+    <p>Balance to Refund: {{ payment_refund.balance_to_refund|floatformat:2 }}</p>
+    <p>Refund Mode: {{ payment_refund.refund_mode }}</p>
+    <p>Refund Paid: {{ payment_refund.refund_paid|floatformat:2 }}</p>
+    <p>Refund Date: {{ payment_refund.refund_date|default:"-" }}</p>
+    <p>Adjusted Invoice Reference: {{ payment_refund.adjusted_invoice_reference|default:"-" }}</p>
+</div>
+{% endif %}
+
+</body>
+</html>

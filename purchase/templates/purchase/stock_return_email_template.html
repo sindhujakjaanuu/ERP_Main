@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Stock Return Email</title>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 6px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <h2>Stock Return Notification</h2>
+
+    <p><strong>SRN ID:</strong> {{ stock_return.SRN_ID }}</p>
+    <p><strong>Return Date:</strong> {{ stock_return.return_date }}</p>
+    <p><strong>Supplier:</strong> {{ stock_return.supplier.name }}</p>
+    <p><strong>Status:</strong> {{ stock_return.status }}</p>
+    <p><strong>Amount to Recover:</strong> ₹{{ stock_return.amount_to_recover }}</p>
+
+    <h3>Returned Items</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Qty Ordered</th>
+                <th>Qty Rejected</th>
+                <th>Qty Returned</th>
+                <th>Unit Price</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.product.name }}</td>
+                <td>{{ item.qty_ordered }}</td>
+                <td>{{ item.qty_rejected }}</td>
+                <td>{{ item.qty_returned }}</td>
+                <td>₹{{ item.unit_price }}</td>
+                <td>₹{{ item.total }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p>Thank you.</p>
+</body>
+</html>

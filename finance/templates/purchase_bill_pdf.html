@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 12px; margin: 20px; }
+        h2, h3 { margin-bottom: 5px; color: #333; }
+        .header { text-align: center; margin-bottom: 20px; }
+        .status { font-size: 16px; font-weight: bold; padding: 6px 12px; border-radius: 5px; display: inline-block; margin-top: 10px; }
+        .draft { background: #fff3cd; color: #856404; }
+        .submitted { background: #cce5ff; color: #004085; }
+        .cancelled { background: #f8d7da; color: #721c24; }
+        .approved { background: #d4edda; color: #155724; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { border: 1px solid #999; padding: 6px; }
+        th { background: #efefef; font-weight: bold; text-align: left; }
+        .total-box { margin-top: 20px; padding: 10px; border: 1px solid #999; width: 250px; }
+        ul { margin: 0; padding-left: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h2>PURCHASE BILL</h2>
+    {% if bill.status == "Draft" %}
+        <span class="status draft">DRAFT</span>
+    {% elif bill.status == "Submitted" %}
+        <span class="status submitted">SUBMITTED</span>
+    {% elif bill.status == "Cancelled" %}
+        <span class="status cancelled">CANCELLED</span>
+    {% elif bill.status == "Approved" %}
+        <span class="status approved">APPROVED</span>
+    {% endif %}
+</div>
+
+<h3>Supplier Details</h3>
+<p><strong>Name:</strong> {{ bill.supplier.name }}</p>
+<p><strong>Contact Person:</strong> {{ bill.contact_person|default:"-" }}</p>
+<p><strong>Email:</strong> {{ bill.supplier_email|default:"-" }}</p>
+<p><strong>Address:</strong> {{ bill.supplier_address|default:"-" }}</p>
+<p><strong>TIN/CIN:</strong> {{ bill.tax_identification_no|default:"-" }}</p>
+<p><strong>Payment Term:</strong> {{ bill.payment_term|default:"-" }}</p>
+<p><strong>Currency:</strong> {{ bill.currency|default:"INR" }}</p>
+
+<h3>Bill Details</h3>
+<p><strong>Bill No:</strong> {{ bill.bill_no }}</p>
+<p><strong>Bill Date:</strong> {{ bill.bill_date }}</p>
+<p><strong>Due Date:</strong> {{ bill.due_date|default:"-" }}</p>
+<p><strong>Vendor Invoice No:</strong> {{ bill.vendor_invoice_number|default:"-" }}</p>
+<p><strong>Vendor Invoice Date:</strong> {{ bill.vendor_invoice_date|default:"-" }}</p>
+<p><strong>Purchase Type:</strong> {{ bill.purchase_type|default:"-" }}</p>
+<p><strong>Department:</strong> {{ bill.department|default:"-" }}</p>
+{% if bill.bill_description %}
+<p><strong>Description:</strong> {{ bill.bill_description }}</p>
+{% endif %}
+
+<h3>Reference Documents</h3>
+<p><strong>Purchase Order No:</strong> {{ bill.purchase_order_number|default:"-" }}</p>
+<p><strong>GRN No:</strong> {{ bill.grn_number|default:"-" }}</p>
+
+<h3>Line Items</h3>
+<table>
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Item Code</th>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>UOM</th>
+            <th>Unit Price</th>
+            <th>Tax %</th>
+            <th>Discount %</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in bill.items.all %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ item.item_code|default:"-" }}</td>
+            <td>{{ item.product.name|default:"-" }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.uom|default:"-" }}</td>
+            <td>₹ {{ item.unit_price|floatformat:2 }}</td>
+            <td>{{ item.tax|floatformat:2 }}</td>
+            <td>{{ item.discount|floatformat:2 }}</td>
+            <td>₹ {{ item.total|floatformat:2 }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="total-box">
+    <strong>Invoice Amount: ₹ {{ bill.invoice_amount|floatformat:2 }}</strong><br>
+    <strong>Tax Amount: ₹ {{ bill.tax_amount|floatformat:2 }}</strong><br>
+    <strong>Total Amount: ₹ {{ bill.total_amount|floatformat:2 }}</strong><br>
+    <strong>Payment Date: </strong>{{ bill.payment_date|default:"-" }}<br>
+    <strong>Payment Status: </strong>{{ bill.payment_status }}
+</div>
+{% if bill.comments.exists %}
+<h3>Comments</h3>
+<ul>
+    {% for comment in bill.comments.all %}
+        <li>{{ comment.created_by.username if comment.created_by else "Unknown" }}: {{ comment.comment }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+{% if bill.history.exists %}
+<h3>History</h3>
+<ul>
+    {% for h in bill.history.all %}
+        <li>{{ h.timestamp }} - {{ h.user.username if h.user else "Unknown" }}: {{ h.action }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+{% if bill.attachments.exists %}
+<h3>Attachments</h3>
+<ul>
+    {% for attach in bill.attachments.all %}
+        <li>{{ attach.file.name }} uploaded by {{ attach.uploaded_by.username if attach.uploaded_by else "Unknown" }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+</body>
+</html>

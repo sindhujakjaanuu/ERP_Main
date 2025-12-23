@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+body { 
+    font-family: Arial, sans-serif; 
+    font-size: 12px; 
+    color: #222;
+}
+
+.header { 
+    text-align:left; 
+    margin-bottom: 10px; 
+}
+
+h2 { 
+    color:#003366; 
+    margin-bottom: 5px; 
+}
+
+table { 
+    width: 100%; 
+    border-collapse: collapse; 
+    table-layout: fixed;
+    margin-top:10px; 
+}
+
+th {
+    background: #003366;
+    color: white;
+    padding: 6px;
+    border: 1px solid #ccc;
+    font-size: 11px;
+    text-align: center;
+    word-wrap: break-word;
+}
+
+td {
+    padding: 6px;
+    border: 1px solid #ccc;
+    font-size: 11px;
+    text-align: center;
+    word-wrap: break-word;
+}
+
+.section-title {
+    margin-top: 20px;
+    font-weight: bold;
+    font-size: 14px;
+    background: #f0f4ff;
+    padding: 5px;
+    border-left: 4px solid #003366;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2>Stackly ERP</h2>
+    <p><strong>Stock Return</strong></p>
+</div>
+
+<!-- BASIC DETAILS -->
+<table>
+    <tr>
+        <th>SRN ID</th>
+        <td>{{ stock_return.SRN_ID }}</td>
+        <th>Return Date</th>
+        <td>{{ stock_return.return_date }}</td>
+    </tr>
+    <tr>
+        <th>Supplier</th>
+        <td>{% if stock_return.supplier %}{{ stock_return.supplier.name }}{% else %}N/A{% endif %}</td>
+        <th>Status</th>
+        <td>{{ stock_return.status }}</td>
+    </tr>
+    <tr>
+        <th>PO Reference</th>
+        <td>{% if stock_return.PO_reference %}{{ stock_return.PO_reference.PO_ID }}{% else %}N/A{% endif %}</td>
+        <th>GRN Reference</th>
+        <td>{% if stock_return.GRN_reference %}{{ stock_return.GRN_reference.GRN_ID }}{% else %}N/A{% endif %}</td>
+    </tr>
+</table>
+
+<!-- LINE ITEMS TABLE -->
+<div class="section-title">Returned Items</div>
+
+<table class="items-table">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Product</th>
+            <th>UOM</th>
+            <th>Qty Ordered</th>
+            <th>Qty Rejected</th>
+            <th>Qty Returned</th>
+            <th>Unit Price</th>
+            <th>Tax (%)</th>
+            <th>Discount (%)</th>
+            <th>Total</th>
+            <th>Serial Numbers</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for item in items %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{% if item.product %}{{ item.product.name }}{% else %}N/A{% endif %}</td>
+            <td>{{ item.uom|default:"N/A" }}</td>
+            <td>{{ item.qty_ordered|default:0 }}</td>
+            <td>{{ item.qty_rejected|default:0 }}</td>
+            <td>{{ item.qty_returned|default:0 }}</td>
+            <td>{{ item.unit_price|floatformat:2 }}</td>
+            <td>{{ item.tax|floatformat:2 }}</td>
+            <td>{{ item.discount|floatformat:2 }}</td>
+            <td>{{ item.total|floatformat:2 }}</td>
+            <td>
+                {% if item.serial_numbers.exists %}
+                    {% for sn in item.serial_numbers.all %}
+                        {{ sn.serial_no }}{% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                {% else %}
+                    N/A
+                {% endif %}
+            </td>
+        </tr>
+    {% empty %}
+        <tr>
+            <td colspan="11">No items returned.</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<!-- TOTAL SECTION -->
+<div class="section-title">Return Summary</div>
+
+<table>
+    <tr>
+        <th>Original Purchased Total</th>
+        <td>{{ stock_return.original_purchased_total|floatformat:2 }}</td>
+    </tr>
+    <tr>
+        <th>Return Subtotal</th>
+        <td>{{ stock_return.return_subtotal|floatformat:2 }}</td>
+    </tr>
+    <tr>
+        <th>Global Discount (%)</th>
+        <td>{{ stock_return.global_discount|floatformat:2 }}%</td>
+    </tr>
+    <tr>
+        <th>Discount Amount</th>
+        <td>{{ stock_return.global_discount_amount|floatformat:2 }}</td>
+    </tr>
+    <tr>
+        <th>Rounding Adjustment</th>
+        <td>{{ stock_return.rounding_adjustment|floatformat:2 }}</td>
+    </tr>
+    <tr>
+        <th><b>Amount to Recover</b></th>
+        <td><b>{{ stock_return.amount_to_recover|floatformat:2 }}</b></td>
+    </tr>
+</table>
+
+</body>
+</html>
